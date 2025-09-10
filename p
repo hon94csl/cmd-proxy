@@ -16,6 +16,7 @@ fi
 # 脚本路径
 SESSION_SCRIPT="/Users/hon/proxy/scripts/session_proxy.sh"
 GLOBAL_SCRIPT="/Users/hon/proxy/proxy_manager.sh"
+SMART_SCRIPT="/Users/hon/proxy/scripts/smart_proxy.sh"
 
 # 检查脚本是否存在
 if [ ! -f "$SESSION_SCRIPT" ]; then
@@ -28,6 +29,11 @@ if [ ! -f "$GLOBAL_SCRIPT" ]; then
     exit 1
 fi
 
+if [ ! -f "$SMART_SCRIPT" ]; then
+    echo "❌ 智能代理脚本不存在: $SMART_SCRIPT"
+    exit 1
+fi
+
 # 显示帮助信息
 show_help() {
     echo "🌐 p 命令 - 代理管理工具 v1.0"
@@ -37,6 +43,8 @@ show_help() {
     echo "  p off        禁用当前会话代理"
     echo "  p status     查看代理状态"
     echo "  p test       测试代理连接"
+    echo "  p smart on   启用智能分流代理（基于 GFWList）"
+    echo "  p smart off  禁用智能分流代理"
     echo "  p global on  启用全局代理"
     echo "  p global off 禁用全局代理"
     echo "  p help       显示此帮助信息"
@@ -48,8 +56,10 @@ show_help() {
     echo ""
     echo "说明:"
     echo "  - 默认使用当前会话模式，只在当前终端生效"
+    echo "  - 使用 'smart' 参数启用智能分流（基于 GFWList）"
     echo "  - 使用 'global' 参数可切换到全局模式"
     echo "  - 当前会话模式会自动绕过本地地址"
+    echo "  - 智能分流模式：国内直连，被墙网站走代理"
 }
 
 # 主逻辑
@@ -69,6 +79,31 @@ case "$1" in
     "test"|"ping")
         # 默认使用当前会话模式
         bash "$SESSION_SCRIPT" test
+        ;;
+    "smart")
+        # 智能分流模式
+        case "$2" in
+            "on"|"enable"|"start")
+                bash "$SMART_SCRIPT" on
+                ;;
+            "off"|"disable"|"stop")
+                bash "$SMART_SCRIPT" off
+                ;;
+            "status"|"check"|"info")
+                bash "$SMART_SCRIPT" status
+                ;;
+            "test"|"ping")
+                bash "$SMART_SCRIPT" test
+                ;;
+            "update"|"refresh")
+                bash "$SMART_SCRIPT" update
+                ;;
+            *)
+                echo "❌ 智能模式未知命令: $2"
+                echo "用法: p smart {on|off|status|test|update}"
+                exit 1
+                ;;
+        esac
         ;;
     "global")
         # 全局模式
